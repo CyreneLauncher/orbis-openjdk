@@ -1,0 +1,23 @@
+From: Orbisboid contributors
+Subject: [PATCH] PS4 frontend: request desktop OpenGL compatibility profile
+
+Apply after OpenCE-PS4's patches/mesa-opence.patch has created
+src/gallium/frontends/ps4/ps4_gl.c. The stock frontend currently maps every
+non-ES request to API_OPENGL_CORE, which excludes legacy entry points used by
+the Project Zomboid renderer.
+
+This only selects the Mesa compatibility profile. It does not establish that
+the PS4 RADV device satisfies Zink's OpenGL 4.3 feature requirements; runtime
+version/extension validation remains required.
+
+diff --git a/src/gallium/frontends/ps4/ps4_gl.c b/src/gallium/frontends/ps4/ps4_gl.c
+--- a/src/gallium/frontends/ps4/ps4_gl.c
++++ b/src/gallium/frontends/ps4/ps4_gl.c
+@@ -227,6 +227,6 @@ ps4gl_create_context(struct ps4gl_window *window, bool es, int major, int minor, bool debug)
+    }
+    memset(&attribs, 0, sizeof(attribs));
+-   attribs.profile = es ? API_OPENGLES2 : API_OPENGL_CORE;
++   attribs.profile = es ? API_OPENGLES2 : API_OPENGL_COMPAT;
+    attribs.major = major;
+    attribs.minor = minor;
+    if (debug)

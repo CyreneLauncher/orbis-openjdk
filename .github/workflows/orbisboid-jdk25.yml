@@ -1,0 +1,121 @@
+name: Orbisboid JDK 25 runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-jdk25:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out approved source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Make room on the disposable runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/swift /opt/ghc
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang-18 lld-18 llvm-18 autoconf zip unzip \
+            python3-pyelftools libx11-dev libxext-dev libxrender-dev libxtst-dev libxt-dev \
+            libasound2-dev libcups2-dev libfontconfig1-dev
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+
+      - name: Read pinned JDK 25 host version
+        id: host
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          print("release=" + json.load(open("toolchain.lock.json"))["host_jdks"]["25"])
+          PY
+
+      - name: Install pinned host JDK 25
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: ${{ steps.host.outputs.release }}
+
+      - name: Provision pinned PS4 SDKs
+        run: python3 tools/provision_sdk.py --destination "$RUNNER_TEMP/orbis-sdk"
+
+      - name: Build and audit JDK 25
+        run: |
+          python3 build.py build 25 \
+            --boot-jdk "$JAVA_HOME" \
+            --sdk "$ORBIS_SDK" \
+            --toolchain "$PS4_TOOLCHAIN" \
+            --jobs 4
+
+      - name: Create release-only runtime archive
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import tarfile
+          from pathlib import Path
+
+          root = Path("output/jdk25")
+          required = [
+              root / "release",
+              root / "build-provenance.json",
+              root / "lib/server/libjvm.prx",
+          ]
+          missing = [str(path) for path in required if not path.is_file()]
+          if missing:
+              raise SystemExit("missing required runtime files: " + ", ".join(missing))
+
+          dist = Path("dist")
+          dist.mkdir()
+          archive = dist / "jre25-orbis-x86_64.tar.xz"
+
+          def normalize(info):
+              info.uid = info.gid = 0
+              info.uname = info.gname = ""
+              info.mtime = 0
+              return info
+
+          with tarfile.open(archive, "w:xz", preset=9) as target:
+              for path in [root, *sorted(root.rglob("*"))]:
+                  if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                      raise SystemExit("unsupported runtime entry: " + str(path))
+                  target.add(path, arcname=path.relative_to(root.parent).as_posix(),
+                             recursive=False, filter=normalize)
+
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          (dist / "SHA256SUMS").write_text(digest + "  " + archive.name + "\n")
+          print(f"{archive} {archive.stat().st_size} bytes")
+          print(digest)
+          PY
+          test ! -e dist/jre25-orbis-x86_64-debug.tar.xz
+
+      - name: Verify provenance evidence
+        run: |
+          test -s output/jdk25/build-provenance.json
+          test -s output/jdk25/release
+          test -s output/jdk25/lib/server/libjvm.prx
+          test -s output/jdk25/lib/orbis-modules.list
+          sha256sum -c dist/SHA256SUMS
+          tar -tJf dist/jre25-orbis-x86_64.tar.xz | grep -F 'jdk25/lib/server/libjvm.prx'
+          tar -tJf dist/jre25-orbis-x86_64.tar.xz | grep -F 'jdk25/build-provenance.json'
+
+      - name: Upload JDK 25 runtime evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbisboid-jdk25
+          path: |
+            dist/jre25-orbis-x86_64.tar.xz
+            dist/SHA256SUMS
+            output/jdk25/build-provenance.json
+          if-no-files-found: error
+          retention-days: 1

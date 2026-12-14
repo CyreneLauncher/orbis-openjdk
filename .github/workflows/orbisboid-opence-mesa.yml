@@ -1,0 +1,150 @@
+name: Orbisboid OpenCE Mesa hosted build
+
+on:
+  workflow_dispatch:
+    inputs:
+      use_configured_larger_runner:
+        description: "Use the repository-configured larger runner (may incur GitHub charges)."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  validate-runner-selection:
+    name: Validate runner selection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Reject missing custom runner label
+        shell: bash
+        env:
+          USE_CONFIGURED_RUNNER: ${{ inputs.use_configured_larger_runner }}
+          CONFIGURED_RUNNER_LABEL: ${{ vars.ORBISBOID_MESA_RUNNER_LABEL }}
+        run: |
+          set -euo pipefail
+          if [[ "$USE_CONFIGURED_RUNNER" == "true" ]]; then
+            if [[ -z "${CONFIGURED_RUNNER_LABEL//[[:space:]]/}" ]]; then
+              echo "ERROR: custom runner mode was selected, but repository variable ORBISBOID_MESA_RUNNER_LABEL is missing or empty." >&2
+              exit 1
+            fi
+            echo "Runner mode: configured custom runner. Label is present."
+          else
+            echo "Runner mode: GitHub-hosted ubuntu-24.04 default."
+          fi
+
+  build-opence-mesa:
+    name: Build pinned Mesa/RADV/Zink and OpenCE host ELF
+    needs: validate-runner-selection
+    runs-on: ${{ inputs.use_configured_larger_runner && vars.ORBISBOID_MESA_RUNNER_LABEL || 'ubuntu-24.04' }}
+    timeout-minutes: 360
+    container:
+      image: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+    steps:
+      - name: Record runner resources and check preflight before downloads
+        shell: bash
+        env:
+          USE_CONFIGURED_RUNNER: ${{ inputs.use_configured_larger_runner }}
+        run: |
+          set -euo pipefail
+          artifact_dir="$RUNNER_TEMP/orbisboid-opence-mesa-preflight/artifacts/logs"
+          mkdir -p "$artifact_dir"
+          log_file="$artifact_dir/resource-preflight.log"
+          runner_os="${RUNNER_OS:-unknown}"
+          runner_arch="$(uname -m 2>/dev/null || printf unknown)"
+          cpus="$(nproc)"
+          mem_kib="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
+          disk_bytes="$(df -PB1 "$RUNNER_TEMP" | awk 'NR == 2 {print $4}')"
+          cpu_status=PASS; memory_status=PASS; disk_status=PASS
+          [[ "$cpus" =~ ^[0-9]+$ ]] && (( cpus >= 8 )) || cpu_status=FAIL
+          [[ "$mem_kib" =~ ^[0-9]+$ ]] && (( mem_kib >= 16777216 )) || memory_status=FAIL
+          [[ "$disk_bytes" =~ ^[0-9]+$ ]] && (( disk_bytes >= 64424509440 )) || disk_status=FAIL
+          failures=()
+          [[ "$cpu_status" == PASS ]] || failures+=("CPU count ${cpus:-unknown} is below 8")
+          [[ "$memory_status" == PASS ]] || failures+=("MemAvailable ${mem_kib:-unknown} KiB is below 16777216 KiB (16 GiB)")
+          [[ "$disk_status" == PASS ]] || failures+=("free disk ${disk_bytes:-unknown} bytes is below 64424509440 bytes (60 GiB)")
+          overall=PASS
+          ((${#failures[@]} == 0)) || overall=FAIL
+          {
+            printf 'runner_mode=%s\n' "$([[ "$USE_CONFIGURED_RUNNER" == true ]] && echo custom || echo github-hosted-default)"
+            printf 'runner_os=%s\nrunner_arch=%s\n' "$runner_os" "$runner_arch"
+            printf 'cpu_count=%s\nrequired_cpu_count=8\ncpu_check=%s\n' "$cpus" "$cpu_status"
+            printf 'available_memory_kib=%s\nrequired_memory_kib=16777216\nmemory_check=%s\n' "$mem_kib" "$memory_status"
+            printf 'free_disk_bytes=%s\nrequired_free_disk_bytes=64424509440\ndisk_check=%s\n' "$disk_bytes" "$disk_status"
+            printf 'overall_status=%s\n' "$overall"
+            if ((${#failures[@]})); then
+              printf 'failure_reason='
+              printf '%s; ' "${failures[@]}"
+              printf '\nNo source or tool downloads were started.\n'
+            else
+              printf 'failure_reason=none\n'
+            fi
+          } | tee "$log_file"
+          if [[ "$overall" != PASS ]]; then
+            echo "BLOCKED: resource preflight failed; see $log_file" >&2
+            exit 1
+          fi
+
+      - name: Install exact Ubuntu 24.04 host packages from dated snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          aptlist="$RUNNER_TEMP/orbisboid-ubuntu-snapshot.list"
+          aptlists="$RUNNER_TEMP/orbisboid-apt-lists"
+          mkdir -p "$aptlists/partial"
+          cat > "$aptlist" <<'EOF'
+          deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble main universe
+          deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble-updates main universe
+          deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble-security main universe
+          EOF
+          aptopts=(-o Acquire::Check-Valid-Until=false -o Dir::Etc::sourcelist="$aptlist" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$aptlists" -o APT::Get::List-Cleanup=0)
+          apt-get "${aptopts[@]}" update
+          apt-get "${aptopts[@]}" install -y --no-install-recommends \
+            binutils=2.42-4ubuntu2.11 \
+            bison=2:3.8.2+dfsg-1ubuntu0.24.04.1 \
+            build-essential=12.10ubuntu1 \
+            ca-certificates=20261130ubuntu0.24.04.1 \
+            cmake=3.28.3-1build7 \
+            curl=8.5.0-2ubuntu10.16 \
+            file=1:5.45-3build1 \
+            flex=2.6.4-8.2build1 \
+            git=1:2.43.0-1ubuntu7.5 \
+            glslang-tools=15.1.0-2~ubuntu0.24.04.2 \
+            ninja-build=1.11.1-2 \
+            pkg-config=1.8.1-2build1 \
+            python3=3.12.3-0ubuntu2.1 \
+            python3-numpy=1:1.26.4+ds-6ubuntu1 \
+            python3-pil=10.2.0-1ubuntu1.5 \
+            python3-venv=3.12.3-0ubuntu2.1 \
+            python3-yaml=6.0.1-2build2 \
+            xz-utils=5.6.1+really5.4.5-1ubuntu0.4 \
+            zstd=1.5.5+dfsg2-2ubuntu0.1
+          dpkg-query -W -f='${Package}=${Version}\n' | sort > "$RUNNER_TEMP/host-packages.txt"
+
+      - name: Checkout Orbisboid sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Assemble pinned inputs, configure, and build
+        shell: bash
+        env:
+          USE_CONFIGURED_RUNNER: ${{ inputs.use_configured_larger_runner }}
+        run: bash graphics/orbis-zink/ci/build-hosted.sh
+
+      - name: Upload build outputs and provenance (7-day retention)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: orbisboid-opence-mesa-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/orbisboid-opence-mesa-preflight/artifacts/
+            ${{ runner.temp }}/orbisboid-opence-mesa/artifacts/
+          if-no-files-found: error
+          retention-days: 7
