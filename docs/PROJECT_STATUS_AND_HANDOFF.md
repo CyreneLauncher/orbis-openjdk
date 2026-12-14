@@ -56,7 +56,7 @@ The compatibility overlay requests a compatibility profile from the OpenCE front
 | Java 25 VM creation and smoke execution | **VERIFIED_ON_PS4** | User-reported PSPZ00004 runner result; runner source/package recipe in `runner/`. |
 | PZ class lookup and safe reflection | **VERIFIED_ON_PS4** | User-reported PSPZ00005 result; Java test in `diagnostics/pz-class-load/`, runner in `diagnostics/pz-class-load-runner/`. The diagnostic uses non-initializing class lookup. |
 | LWJGL version-class initialization | **VERIFIED_ON_PS4** | User-reported PSPZ00006 `FINAL_STATUS=PASS`; Java source in `diagnostics/pz-lwjgl-version/`, native runner/package recipe in `diagnostics/pz-lwjgl-version-runner/`. |
-| Local diagnostic package validation | **VERIFIED** (host tooling only) | `docs/BUILD_GUIDE.md` and diagnostic package recipes describe PkgTool validation. This is not a PS4 installation result. |
+| Local diagnostic package validation | **NOT_TESTED** (on PS4) | OpenOrbis PkgTool validation passed on the host per the build guide/packaging record. This does not establish PS4 installation or execution. |
 | PZ game startup/rendering | **NOT_TESTED** | No game execution or first-window result. |
 | Mesa/RADV/Zink build and PS4 capabilities | **NOT_TESTED** | No hosted workflow run; no target Vulkan/Zink report. |
 

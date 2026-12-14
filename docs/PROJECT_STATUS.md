@@ -7,7 +7,7 @@ This concise status is maintained alongside the fuller [project handoff](PROJECT
 - **VERIFIED_ON_PS4:** Java 25.0.4-internal starts through the Orbisboid runner; `JNI_CreateJavaVM` returns success and the Java smoke program executes. It reports `os.name=Orbis` and `os.arch=amd64`.
 - **VERIFIED_ON_PS4:** user-confirmed PZ classes `zombie.gameStates.MainScreenState`, `zombie.network.GameServer`, and `org.lwjgl.Version` load with initialization disabled; declared-method reflection succeeds.
 - **VERIFIED_ON_PS4:** PSPZ00006 initializes `org.lwjgl.Version`; `Version.getVersion()` returns `3.4.1-snapshot`, and the diagnostic reports `FINAL_STATUS=PASS`.
-- **VERIFIED (host tooling):** the PSPZ00005 diagnostic package was built and validated locally. Package validation does not establish console acceptance; the class load/reflection result above is separately user-confirmed on hardware.
+- The PSPZ00005 diagnostic package passed local OpenOrbis PkgTool validation. This host-side package check does not establish PS4 installation or execution; the class load/reflection result above is separately user-confirmed on hardware.
 
 ## Implementation status
 
