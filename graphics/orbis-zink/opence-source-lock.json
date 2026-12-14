@@ -1,0 +1,256 @@
+{
+  "schema_version": 3,
+  "decision": "NEW IMMUTABLE BASE SELECTED; HISTORICAL DOWNSTREAM TREE NOT RECOVERED",
+  "source_lock_status": "SOURCE_AND_TOOL_ASSETS_PINNED; HOSTED_CONFIGURATION_NOT_YET_EXECUTED",
+  "historical_recovery": {
+    "opence_repository": "https://github.com/iHaiDeeZ/OpenCE-PS4",
+    "opence_commit": "dcf1b836085829999a004afef86bb3c45d361642",
+    "mesa_checkout_path_in_opence_script": "$HOME/ssbu-build/src/mesa",
+    "mesa_ref_named_by_opence": "origin/ps4",
+    "mesa_remote_url": null,
+    "mesa_commit": null,
+    "result": "NOT_RECOVERED",
+    "reason": "The pinned OpenCE script consumes a local SSBU checkout and checks out origin/ps4 without recording its remote URL or object ID. Public SSBU/Crema material identifies related source inputs but does not prove which exact origin/ps4 object the OpenCE revision used."
+  },
+  "selected_candidate": {
+    "mesa_upstream": {
+      "repository_url": "https://gitlab.freedesktop.org/mesa/mesa.git",
+      "tag": "mesa-26.0.8",
+      "immutable_commit": "60e95b787857afbc9a00b693b91c0d9c8923a430",
+      "tag_object": "f32a91e2ae2d2d9018f0177dbf8782e8369d0363",
+      "source_archive_url": "https://archive.mesa3d.org/mesa-26.0.8.tar.xz",
+      "source_archive_sha256": "caf1c0061a68e88dfa74967a7e780c0e85d65b6c4e334cd69095a5dc54ad78bc",
+      "archive_sha256_status": "LOCALLY_VERIFIED_AND_MATCHES_OFFICIAL_MESA_RELEASE_NOTES"
+    },
+    "crema_ps4_integration": {
+      "repository_url": "https://github.com/iHaiDeeZ/Crema",
+      "immutable_commit": "475b8d5bd3498dbd5cfefe8175f98d017a017739",
+      "base_file": "patches/BASE.txt",
+      "base_file_evidence": "DolphinPS4 Mesa 26.0.8 plus the two listed PS4 patches",
+      "patches": [
+        {
+          "path": "patches/mesa-ps4.patch",
+          "url": "https://github.com/iHaiDeeZ/Crema/blob/475b8d5bd3498dbd5cfefe8175f98d017a017739/patches/mesa-ps4.patch",
+          "sha256": "a8216658435e953aa3ae1a06dfab46eab99bd810e9dd9345728db399526aa2fb",
+          "apply_order": 1
+        },
+        {
+          "path": "patches/mesa-ps4-aligned-vertex-fetch.patch",
+          "url": "https://github.com/iHaiDeeZ/Crema/blob/475b8d5bd3498dbd5cfefe8175f98d017a017739/patches/mesa-ps4-aligned-vertex-fetch.patch",
+          "sha256": "af52cab9eb7b1575f91c9ea1490d83e5877289cf6e8ebf276da37231a1b13a40",
+          "apply_order": 2
+        }
+      ],
+      "source_overlay": {
+        "path": "port/mesa/ac_ps4_drm.c",
+        "url": "https://github.com/iHaiDeeZ/Crema/blob/475b8d5bd3498dbd5cfefe8175f98d017a017739/port/mesa/ac_ps4_drm.c",
+        "sha256": "34b5807c6fb27bed4b269834962f012e35dc96556e81c4e6f3c9f65124e88c83"
+      },
+      "relation_to_historical_opence_input": "REPLACEMENT_CANDIDATE_NOT_PROVEN_IDENTICAL"
+    },
+    "opence_integration": {
+      "repository_url": "https://github.com/iHaiDeeZ/OpenCE-PS4",
+      "immutable_commit": "dcf1b836085829999a004afef86bb3c45d361642",
+      "patch_path": "patches/mesa-opence.patch",
+      "patch_url": "https://github.com/iHaiDeeZ/OpenCE-PS4/blob/dcf1b836085829999a004afef86bb3c45d361642/patches/mesa-opence.patch",
+      "patch_sha256": "eee1620eb04e6aa675861f5515cc7816c5b85a11b016bbd267a1b5fc51d09e56",
+      "patch_commits_in_order": [
+        "5d59d4c59cb7260ff29ce9b1e8cae5c406f7ce01",
+        "3934b61b3f3b23a2cfc559e45edfa79dc788c22c",
+        "aa5e2692fac5d4c4d13769889606d7c2552ddac8",
+        "e449b0ce7a76513544a6eb5dc5cbe09e1ed541b7"
+      ],
+      "application_method": "git am --keep-cr"
+    },
+    "orbisboid_compatibility_profile_overlay": {
+      "path": "graphics/orbis-zink/mesa-patches/0001-request-compatibility-profile.patch",
+      "sha256": "c1a0243b23f22cf0289b7edd4656c4379bc73367cf9353e8236fe823ba85bc40",
+      "order": "after Crema patches/overlay and all OpenCE patches",
+      "result": "git apply --check succeeded against the resulting candidate tree"
+    }
+  },
+  "candidate_patch_validation": {
+    "date": "2026-12-14",
+    "method": "Mesa release archive extracted in /tmp and represented by temporary Git history solely to apply mail-format OpenCE patches; no Mesa configure/build was run.",
+    "crema_patch_series": "BOTH_PATCHES_APPLIED_CLEANLY_IN_LISTED_ORDER",
+    "opence_patch_series": "ALL_FOUR_PATCHES_APPLIED_CLEANLY_WITH_GIT_AM_KEEP_CR",
+    "orbisboid_compatibility_patch": "APPLIES_CLEANLY_AFTER_FULL_STACK",
+    "runtime_or_capability_validation": "NOT_PERFORMED"
+  },
+  "open_ce_wsi": {
+    "repository_url": "https://github.com/iHaiDeeZ/OpenCE-PS4",
+    "commit": "dcf1b836085829999a004afef86bb3c45d361642",
+    "path": "port/ps4_vk_wsi.cpp",
+    "sha256": "4a34b2b90daae7e3196f4c12dcaf24193405f2216db74b8100e49ba837336b6d"
+  },
+  "toolchain_and_build_inputs": {
+    "openorbis": {
+      "version": "v0.5.4",
+      "archive_url": "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz",
+      "archive_sha256": "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526",
+      "layout": "OpenOrbis/PS4Toolchain",
+      "archive_role": "PS4 headers, libraries, linker script, CRT, and packaging utilities; not the LLVM 21/22 host compiler toolchain",
+      "local_archive_contents_verified": "key tracked SDK files match toolchain.lock.json; local SDK lacks cmake/ps4.cmake and compiler aliases expected by PacBrew/OpenCE"
+    },
+    "pacbrew_cmake_toolchain": {
+      "repository": "https://github.com/PacBrew/ps4-openorbis",
+      "commit": "16f27e38760ea21eaf1187d0edbf4342c4a44021",
+      "path": "vars/ps4.cmake",
+      "url": "https://raw.githubusercontent.com/PacBrew/ps4-openorbis/16f27e38760ea21eaf1187d0edbf4342c4a44021/vars/ps4.cmake",
+      "sha256": "2b74e57e47fcb4aaead0006d0c1a91f1222002cd572b0e6b0e4ca6d9e0e86dc4",
+      "file_kind": "CMake toolchain file; defines CMAKE_SYSTEM_NAME Generic and compiler/linker paths under OPENORBIS/bin",
+      "expected_install_path": "${OPENORBIS}/cmake/ps4.cmake",
+      "provisioning": "stage this CMake source into the ephemeral OpenOrbis SDK root; add compiler/tool symlinks there; never modify a developer SDK",
+      "content_verified_at_pinned_commit": true
+    },
+    "pacbrew_cmake_wrapper": {
+      "repository": "https://github.com/PacBrew/ps4-openorbis",
+      "commit": "16f27e38760ea21eaf1187d0edbf4342c4a44021",
+      "path": "vars/openorbis-cmake",
+      "url": "https://raw.githubusercontent.com/PacBrew/ps4-openorbis/16f27e38760ea21eaf1187d0edbf4342c4a44021/vars/openorbis-cmake",
+      "sha256": "0a32ce4e9a41e91df50e036f9f22b2aafac2778ae8286b8b7fc84fafb38aa38a",
+      "file_kind": "Bash wrapper that execs cmake with CMAKE_TOOLCHAIN_FILE=${OPENORBIS}/cmake/ps4.cmake",
+      "use_in_this_workflow": false,
+      "reason": "The helper invokes cmake directly with the pinned OpenCE toolchain file; this wrapper is not installed or executed as a CMake file"
+    },
+    "llvm": {
+      "mesa_and_ps4_host": {
+        "version": "21.1.6",
+        "release_tag": "llvmorg-21.1.6",
+        "archive_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.6/LLVM-21.1.6-Linux-X64.tar.xz",
+        "archive_bytes": 2019275936,
+        "sha256": "8ac1aadfa96b87b8747f7383d06ed9579f9d5c32a1af7af947b0cfe29d88ac87",
+        "source_archive_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.6/llvm-project-21.1.6.src.tar.xz",
+        "source_archive_sha256": "ae67086eb04bed7ca11ab880349b5f1ab6f50e1b88cda376eaf8a845b935762b",
+        "roles": [
+          "Mesa cross compiler and linker",
+          "OpenCE PS4 host CMake build",
+          "build libc++/libc++abi 21.1.6"
+        ]
+      },
+      "opence_guest": {
+        "version": "22.1.8",
+        "release_tag": "llvmorg-22.1.8",
+        "archive_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-Linux-X64.tar.xz",
+        "archive_bytes": 1938859476,
+        "sha256": "df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384",
+        "roles": [
+          "clang-22, ld.lld-22, llvm-ar-22 for OpenCE x32 guest image using LLVM 22 PGO data"
+        ],
+        "selection_note": "OpenCE specifies LLVM 22 major; 22.1.8 is a newly pinned immutable binary release choice, not an upstream exact point-version requirement."
+      }
+    },
+    "mesa_wrap_inputs": {
+      "libdrm_headers": {
+        "version": "2.4.123",
+        "url": "https://dri.freedesktop.org/libdrm/libdrm-2.4.123.tar.xz",
+        "sha256": "a2b98567a149a74b0f50e91e825f9c0315d86e7be9b74394dae8b298caadb79e",
+        "role": "headers/pkg-config metadata only; PS4 has no Linux DRM"
+      },
+      "zlib": {
+        "version": "1.3.1",
+        "url": "https://github.com/mesonbuild/wrapdb/releases/download/zlib_1.3.1-1/zlib-1.3.1.tar.gz",
+        "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
+        "role": "cross-build static libz.a required by OpenCE host link"
+      },
+      "vulkan_profiles_optional_checker": {
+        "revision": "a1e185fb5035f9726d16a869a2f11067dd21aa10",
+        "url": "https://github.com/KhronosGroup/Vulkan-Profiles/archive/a1e185fb5035f9726d16a869a2f11067dd21aa10.zip",
+        "sha256": "775b0faebd53e3f31f1771d7ca9f8d899778ce596177fb9edd8d26d5323f854a",
+        "use": "only if tools=zink is enabled; OpenCE recipe uses -Dtools=, so not required by this build"
+      }
+    },
+    "host_python_wheels": [
+      {
+        "name": "meson",
+        "version": "1.6.1",
+        "filename": "meson-1.6.1-py3-none-any.whl",
+        "sha256": "3f41f6b03df56bb76836cc33c94e1a404c3584d48b3259540794a60a21fad1f9"
+      },
+      {
+        "name": "Mako",
+        "version": "1.3.2",
+        "filename": "Mako-1.3.2-py3-none-any.whl",
+        "sha256": "32a99d70754dfce237019d17ffe4a282d2d3351b9c476e90d8a60e63f133b80c"
+      },
+      {
+        "name": "MarkupSafe",
+        "version": "2.1.5",
+        "filename": "MarkupSafe-2.1.5-cp312-manylinux_2_17_x86_64.whl",
+        "sha256": "f5dfb42c4604dddc8e4305050aa6deb084540643ed5804d7455b5df8fe16f5e5"
+      },
+      {
+        "name": "PyYAML",
+        "version": "6.0.2",
+        "filename": "PyYAML-6.0.2-cp312-manylinux_2_17_x86_64.whl",
+        "sha256": "80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476"
+      }
+    ],
+    "host_os": {
+      "container": "ubuntu:24.04",
+      "oci_index_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+      "apt_snapshot": "https://snapshot.ubuntu.com/ubuntu/20261214T000000Z/",
+      "apt_signature_check": "enabled; Valid-Until freshness check disabled for the dated immutable snapshot",
+      "packages": "exact Noble package versions are enumerated in the workflow; all transitive package files are authenticated by signed Ubuntu metadata"
+    },
+    "open_ce_application": {
+      "repository": "https://github.com/OpenCommunityEdition/OpenCE",
+      "base_commit": "9662f0f6cb60746444bee9549e4271e387fdc659",
+      "ps4_patch_source": "https://raw.githubusercontent.com/OpenCommunityEdition/OpenCE/9662f0f6cb60746444bee9549e4271e387fdc659/patches/opence-ps4.patch",
+      "ps4_patch_sha256": "d41fbef52f1f897590f2a4d025c3f2057a7567b609fc93079ef200d0e30372a1",
+      "base_file_source": "https://raw.githubusercontent.com/iHaiDeeZ/OpenCE-PS4/dcf1b836085829999a004afef86bb3c45d361642/patches/BASE.txt"
+    }
+  },
+  "source_lock_complete_for_reproducible_build": false,
+  "unresolved_before_hosted_build": [
+    "The historical OpenCE origin/ps4 Mesa repository and commit remain unknown; selected Mesa tag identity is pinned but exact DolphinPS4 downstream tree equivalence is unproven.",
+    "The generated cross-file and staged PacBrew sysroot shim have not been through Meson/CMake configuration or a build.",
+    "The CI source/tool workflow has not run; archive linking, exact Meson target names, libc++/zlib staging, and OpenCE ELF link remain unvalidated.",
+    "No actual PS4 Vulkan/Zink capability report exists. OpenGL 4.3 Compatibility and Project Zomboid rendering remain unknown."
+  ],
+  "mesa_lineage_investigation": {
+    "status": "UPSTREAM_RELEASE_IDENTITY_CONFIRMED_DOWNSTREAM_TREE_EQUIVALENCE_UNKNOWN",
+    "historical_opence_mesa_remote_and_commit": null,
+    "dolphinps4_repository": "https://github.com/iHaiDeeZ/DolphinPS4",
+    "dolphinps4_build_recipe_reference": {
+      "commit": "859554a27ce30e3c81deb0ff3adaa55bb12f858a",
+      "date": "2026-10-02T20:49:58Z",
+      "building_doc": "https://github.com/iHaiDeeZ/DolphinPS4/blob/a88bb252c492a69dfc1a6cbed3b4adf18213de38/BUILDING.md",
+      "build_script": "https://github.com/iHaiDeeZ/DolphinPS4/blob/859554a27ce30e3c81deb0ff3adaa55bb12f858a/scripts/build-mesa.sh",
+      "claim": "build instructions name Mesa 26.0.8; they do not record its upstream Git commit or source archive SHA"
+    },
+    "crema_base_evidence": "Crema patches/BASE.txt at 475b8d5bd3498dbd5cfefe8175f98d017a017739 says DolphinPS4 Mesa 26.0.8 plus two patches; it does not pin a DolphinPS4 commit or Mesa tree.",
+    "official_upstream_release": {
+      "repository_url": "https://gitlab.freedesktop.org/mesa/mesa.git",
+      "tag": "mesa-26.0.8",
+      "commit": "60e95b787857afbc9a00b693b91c0d9c8923a430",
+      "commit_title": "VERSION: bump for 26.0.8",
+      "parent": "62f238ed6c862e7867051c07a393d200a6b66f6c",
+      "archive_sha256": "caf1c0061a68e88dfa74967a7e780c0e85d65b6c4e334cd69095a5dc54ad78bc"
+    },
+    "equivalence": "NOT_PROVEN. The Mesa version label matches the official 26.0.8 tag, but no immutable DolphinPS4 Mesa SHA/tree was published in the inspected recipe. Available DolphinPS4 and Crema downstream patch/overlay blobs differ; version-string equality is insufficient.",
+    "selected_candidate_relation": "The workflow intentionally builds the verified official Mesa 26.0.8 archive plus exact pinned Crema/OpenCE/Orbisboid patches. It remains a deliberate replacement candidate, not a claim to reconstruct DolphinPS4 source byte-for-byte.",
+    "crema_overlay_scope": "ac_ps4_drm.c is a complete source-file overlay, but its Meson registration and ABI context come from the accompanying Crema Mesa patch series; it is not a standalone drop-in."
+  },
+  "llvm_resolution": {
+    "status": "ROLES_RESOLVED_VERSION_PINS_ADDED",
+    "mesa_cross_build": "LLVM/Clang/lld/ar 21.1.6; exact OpenCE-compatible cross flags use x86_64-pc-freebsd12-elf",
+    "opence_guest": "LLVM/Clang/lld/ar 22.1.8; OpenCE configure.py hardcodes clang-22/ld.lld-22/llvm-ar-22 due LLVM 22 PGO profile",
+    "linker_rewrite": "OpenCE Mesa script explicitly replaces a PacBrew ld.lld path with /usr/bin/ld.lld-21; this agrees with the LLVM21 Mesa cross compiler, not a general requirement to use LLVM22.",
+    "cross_file": "Reconstructed from pinned Crema build-mesa.sh flags and the exact OpenCE Mesa options; original cemups4-build/mesa-ps4-cross.ini was external and not versioned, so configure compatibility remains unverified."
+  },
+  "build_recipe": {
+    "sequence": [
+      "official Mesa archive and SHA verification",
+      "Crema two patches in order via git apply",
+      "Crema ac_ps4_drm.c source overlay",
+      "four OpenCE Mesa commits via git am --keep-cr",
+      "Orbisboid compatibility profile patch",
+      "OpenCE application base commit plus pinned PS4 patch"
+    ],
+    "mesa_mesON_options_source": "OpenCE-PS4 dcf1b836085829999a004afef86bb3c45d361642 scripts/build-mesa.sh; -Dtools= intentionally retained",
+    "checker": "zink_check_requirements target is gated by with_tools.contains('zink') and depends on Vulkan-Profiles; host execution tests host Vulkan, and the current cross configuration does not build a target capability report.",
+    "host_cmake_inputs": "OpenCE-PS4 ps4/CMakeLists.txt links RADV_LIBS and GL_LIBS from the Mesa build plus PS4_SYSROOT/lib/libz.a; archive target list is parsed from those CMake variable lists and required targets fail closed.",
+    "package": "No PS4 PKG is built or uploaded."
+  }
+}
