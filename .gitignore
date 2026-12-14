@@ -2,3 +2,15 @@
 /output
 __pycache__/
 /dist
+/.cache/
+**/build/
+**/package/*.pkg
+**/package/eboot.bin
+**/package/*.gp4
+**/package/SHA256SUMS
+**/package/sce_module/
+**/package/sce_sys/
+**/package/java/
+*.log
+core
+core.*
